@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="warm">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Tracker Pengeluaran</title>
+    <title>JeNota - Catat Riwayat Pengeluaran Anda </title>
     
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
@@ -12,34 +13,107 @@
     <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.9/index.global.min.js'></script>
     
     <style>
-        /* Custom Styling for Mobile-First & Modern UI */
+        :root, [data-theme="warm"] {
+            --bg-color: #fdfaf6; /* Lighter Cream */
+            --primary-color: #8c6b5d; /* Sepia */
+            --primary-hover: #705549;
+            --text-main: #4a3f35;
+            --text-muted: #8b7d70;
+            --card-bg: #ffffff;
+            --card-shadow: 0 8px 24px rgba(140, 107, 93, 0.08);
+            --border-color: #f0e9e1;
+            --input-bg: #ffffff;
+            --thead-bg: #f9f6f0;
+            --grand-total-bg: linear-gradient(135deg, rgba(140, 107, 93, 0.1) 0%, rgba(140, 107, 93, 0.05) 100%);
+            --grand-total-border: rgba(140, 107, 93, 0.2);
+            --fc-today-bg: rgba(140, 107, 93, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --primary-color: #d4a373; /* Warm tan/sepia for dark mode */
+            --primary-hover: #faedcd;
+            --text-main: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --card-bg: #1e1e1e;
+            --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            --border-color: #333333;
+            --input-bg: #2c2c2c;
+            --thead-bg: #252525;
+            --grand-total-bg: linear-gradient(135deg, rgba(212, 163, 115, 0.15) 0%, rgba(212, 163, 115, 0.05) 100%);
+            --grand-total-border: rgba(212, 163, 115, 0.2);
+            --fc-today-bg: rgba(212, 163, 115, 0.15);
+        }
+
         body {
-            background-color: #f4f7f6;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            padding-bottom: 80px; /* Space for FAB */
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Quicksand', system-ui, -apple-system, sans-serif;
+            padding-bottom: 90px;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
         
         .navbar {
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            background-color: var(--primary-color) !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 12px 0;
+            transition: background-color 0.3s ease;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+        }
+
+        .main-container {
+            max-width: 1000px;
+            margin: 0 auto;
         }
 
         .card {
             border: none;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            margin-bottom: 20px;
-            
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 24px;
+            background-color: var(--card-bg);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease;
         }
         
-        .card div {
-          overflow-x : scroll;
+        .card-body {
+            padding: 24px;
         }
 
-        /* Floating Action Button (FAB) for Mobile */
+        /* Buttons */
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #fff;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        .btn-primary:hover, .btn-primary:focus, .btn-primary:active {
+            background-color: var(--primary-hover) !important;
+            border-color: var(--primary-hover) !important;
+            color: #fff !important;
+        }
+        
+        .btn-light {
+            border-radius: 10px;
+            font-weight: 600;
+            color: var(--text-main);
+            background-color: var(--thead-bg);
+            border-color: var(--border-color);
+        }
+        .btn-light:hover {
+            background-color: var(--border-color);
+            border-color: var(--border-color);
+            color: var(--text-main);
+        }
+
         .btn-fab {
             position: fixed;
-            bottom: 25px;
-            right: 25px;
+            bottom: 30px;
+            right: 30px;
             width: 60px;
             height: 60px;
             border-radius: 50%;
@@ -47,22 +121,114 @@
             align-items: center;
             justify-content: center;
             font-size: 24px;
-            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.4);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
             z-index: 1000;
-            transition: transform 0.2s;
+            transition: transform 0.2s, box-shadow 0.2s;
         }
         .btn-fab:active {
             transform: scale(0.95);
         }
 
-        /* Tweak Calendar for Mobile */
+        /* Tweak Calendar */
+        .fc {
+            font-family: inherit;
+        }
         .fc .fc-toolbar.fc-header-toolbar {
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 12px;
+            margin-bottom: 1.5em;
         }
         .fc-toolbar-title {
-            font-size: 1.2rem !important;
+            font-size: 1.25rem !important;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        .fc-button-primary {
+            background-color: var(--primary-color) !important;
+            border-color: var(--primary-color) !important;
+            border-radius: 8px !important;
+            text-transform: capitalize;
+            color: #fff !important;
+        }
+        .fc-button-primary:hover {
+            background-color: var(--primary-hover) !important;
+        }
+        .fc-daygrid-day-number, .fc-col-header-cell-cushion {
+            color: var(--text-main);
             font-weight: 600;
+            text-decoration: none;
+        }
+        .fc-daygrid-day-number:hover {
+            color: var(--primary-color);
+        }
+        .fc-day-today {
+            background-color: var(--fc-today-bg) !important;
+        }
+        .fc-theme-standard td, .fc-theme-standard th, .fc-theme-standard .fc-scrollgrid {
+            border-color: var(--border-color) !important;
+        }
+
+        /* Modal */
+        .modal-content {
+            border-radius: 16px;
+            border: none;
+            background-color: var(--card-bg);
+            color: var(--text-main);
+        }
+        .modal-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+            padding: 20px 24px;
+            border-bottom: none;
+        }
+        .modal-body {
+            padding: 24px;
+        }
+        .modal-footer {
+            background-color: var(--thead-bg) !important;
+            border-top: none;
+            border-bottom-left-radius: 16px;
+            border-bottom-right-radius: 16px;
+        }
+        
+        .form-control, .form-select, .input-group-text {
+            border-radius: 10px;
+            padding: 10px 15px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 500;
+            background-color: var(--input-bg) !important;
+            color: var(--text-main) !important;
+            border: 1px solid var(--border-color) !important;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color) !important;
+            box-shadow: 0 0 0 0.25rem var(--fc-today-bg);
+        }
+        .form-control::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Dropdowns */
+        .dropdown-menu {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+        }
+        .dropdown-item {
+            color: var(--text-main);
+        }
+        .dropdown-item:hover {
+            background-color: var(--thead-bg);
+            color: var(--primary-color);
+        }
+        
+        /* List Groups */
+        .list-group-item {
+            background-color: var(--card-bg);
+            border-color: var(--border-color);
+            color: var(--text-main);
         }
 
         /* Smooth Page Transition */
@@ -74,59 +240,180 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Action Buttons in Table */
+        /* Tables */
+        .table-responsive {
+            border-radius: 10px;
+        }
+        .table {
+            color: var(--text-main);
+            vertical-align: middle;
+            border-color: var(--border-color);
+        }
+        .table thead th {
+            background-color: var(--thead-bg);
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        .table tbody td {
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 500;
+        }
+        /* Table hover and Dark Mode Defaults */
+        .table-hover>tbody>tr:hover>* {
+            color: var(--text-main);
+            background-color: var(--fc-today-bg);
+        }
+        [data-theme="dark"] .table tbody td {
+            background-color: var(--fc-today-bg);
+            color: var(--text-main);
+        }
+        [data-theme="dark"] .table-hover>tbody>tr:hover>* {
+            background-color: rgba(212, 163, 115, 0.25);
+        }
+        [data-theme="dark"] .fc-col-header-cell-cushion {
+            color: var(--primary-color) !important;
+        }
         .table-actions button {
             margin: 2px;
+            border-radius: 8px;
         }
         
-        /* Hide regular add button on mobile, rely on FAB */
+        .grand-total-box {
+            background: var(--grand-total-bg);
+            border-radius: 12px;
+            padding: 20px;
+            display: inline-block;
+            min-width: 250px;
+            border: 1px solid var(--grand-total-border);
+        }
+
+        /* Calendar Event Marker */
+        .fc-event {
+            cursor: pointer;
+            border-radius: 4px !important;
+            font-size: 0.75rem !important;
+            font-weight: 600;
+            border: none !important;
+            padding: 1px 2px;
+            margin: 1px 2px !important;
+        }
+        .fc-event-main {
+            text-align: center;
+        }
+
+        /* DataTables overrides for dark mode */
+        .dataTables_wrapper .dataTables_length, 
+        .dataTables_wrapper .dataTables_filter, 
+        .dataTables_wrapper .dataTables_info, 
+        .dataTables_wrapper .dataTables_processing, 
+        .dataTables_wrapper .dataTables_paginate {
+            color: var(--text-main) !important;
+        }
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            color: var(--text-main) !important;
+        }
+        
+        /* Custom Text Utility Classes */
+        .text-theme-primary { color: var(--primary-color) !important; }
+        .text-theme-main { color: var(--text-main) !important; }
+        .text-muted { color: var(--text-muted) !important; }
+        
+        .form-switch .form-check-input {
+            cursor: pointer;
+            width: 3.2em !important;
+            height: 1.6em !important;
+            margin-top: 0.1em;
+        }
+        .form-switch .form-check-input:checked {
+            background-color: var(--primary-color) !important;
+            border-color: var(--primary-color) !important;
+        }
+        .form-switch .form-check-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem var(--fc-today-bg);
+        }
+        .form-switch .form-check-label {
+            margin-left: 0.5em;
+            margin-top: 0.2em;
+            font-size: 1.15rem;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+        .form-text { color: var(--text-muted) !important; }
+        label, .form-label { color: var(--text-main) !important; }
+        label.text-muted, .form-label.text-muted { color: var(--text-muted) !important; }
+
         @media (max-width: 768px) {
             .desktop-add-btn { display: none !important; }
+            .card-body { padding: 16px; }
+            .fc-toolbar-title { font-size: 1.1rem !important; }
         }
         @media (min-width: 769px) {
             .btn-fab { display: none !important; }
+            .navbar { padding: 16px 0; }
         }
     </style>
 </head>
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4 sticky-top">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="#" onclick="showPage('home')">
-                <i class="bi bi-wallet2 me-2"></i>DompetKu
+    <!-- Load saved theme immediately to prevent flash -->
+    <script>
+        const savedTheme = localStorage.getItem('appTheme') || 'warm';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4 sticky-top">
+        <div class="container main-container">
+            <a class="navbar-brand" href="#" onclick="showPage('home')">
+                <i class="bi bi-wallet2 me-2"></i>JeNota
             </a>
             <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav ms-auto fw-medium">
                     <li class="nav-item">
-                        <a class="nav-link" href="#" onclick="showPage('home')"><i class="bi bi-calendar3 me-1"></i> Kalender</a>
+                        <a class="nav-link px-3" href="#" onclick="showPage('home')"><i class="bi bi-calendar3 me-1"></i> Kalender</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#" onclick="showPage('summary')"><i class="bi bi-pie-chart-fill me-1"></i> Summary</a>
+                        <a class="nav-link px-3" href="#" onclick="showPage('summary')"><i class="bi bi-pie-chart-fill me-1"></i> Ringkasan</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3" href="#" onclick="showPage('category')"><i class="bi bi-tags-fill me-1"></i> Kategori</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3" href="#" onclick="showPage('settings')"><i class="bi bi-gear-fill me-1"></i> Pengaturan</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3" href="#" onclick="showPage('help')"><i class="bi bi-question-circle-fill me-1"></i> Panduan</a>
                     </li>
                 </ul>
             </div>
         </div>
     </nav>
 
-    <div class="container">
+    <div class="container main-container">
+        <!-- Home Page (Calendar) -->
         <div id="homePage" class="page-section">
             <div class="card">
-                <div class="card-body p-3 p-md-4">
+                <div class="card-body">
                     <div id="calendar"></div>
                 </div>
             </div>
         </div>
 
+        <!-- Daily Expenses Page -->
         <div id="dailyPage" class="page-section d-none">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
                 <div class="d-flex align-items-center">
-                    <button class="btn btn-light me-3 shadow-sm" onclick="showPage('home')">
+                    <button class="btn btn-light me-3 shadow-sm" onclick="showPage('home')" aria-label="Kembali">
                         <i class="bi bi-arrow-left"></i>
                     </button>
-                    <h5 id="dailyTitle" class="mb-0 fw-bold">Pengeluaran: -</h5>
+                    <h5 id="dailyTitle" class="mb-0 fw-bold text-theme-primary">Pengeluaran: -</h5>
                 </div>
                 
                 <div class="d-flex gap-2">
@@ -134,14 +421,14 @@
                         <i class="bi bi-plus-lg"></i> Tambah Data
                     </button>
                     <div class="dropdown">
-                        <button class="btn btn-success dropdown-toggle shadow-sm" type="button" data-bs-toggle="dropdown">
+                        <button class="btn btn-success dropdown-toggle shadow-sm" type="button" data-bs-toggle="dropdown" style="border-radius: 10px;">
                             <i class="bi bi-file-earmark-excel"></i> Excel
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end shadow">
-                            <li><a class="dropdown-item" href="#" onclick="exportExcel()"><i class="bi bi-upload me-2"></i>Export XLSX</a></li>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                            <li><a class="dropdown-item py-2" href="#" onclick="exportExcel()"><i class="bi bi-upload me-2 text-success"></i>Export XLSX</a></li>
                             <li>
-                                <label class="dropdown-item mb-0" style="cursor: pointer;">
-                                    <i class="bi bi-download me-2"></i>Import XLSX 
+                                <label class="dropdown-item py-2 mb-0" style="cursor: pointer;">
+                                    <i class="bi bi-download me-2 text-primary"></i>Import XLSX 
                                     <input type="file" id="importFile" class="d-none" accept=".xlsx, .xls" onchange="importExcel(event)">
                                 </label>
                             </li>
@@ -151,20 +438,22 @@
             </div>
 
             <div class="card">
-                <div class="card-body p-3 p-md-4">
-                    <table id="expenseTable" class="table table-hover dt-responsive nowrap w-100">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Tanggal</th>
-                                <th>Item</th>
-                                <th>Jenis</th>
-                                <th>Biaya (Rp)</th>
-                                <th>Keterangan</th>
-                                <th>Opsi</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="expenseTable" class="table table-hover dt-responsive nowrap w-100">
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Item</th>
+                                    <th>Jenis</th>
+                                    <th>Biaya (Rp)</th>
+                                    <th>Keterangan</th>
+                                    <th>Opsi</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
             
@@ -173,33 +462,108 @@
             </button>
         </div>
 
+        <!-- Summary Page -->
         <div id="summaryPage" class="page-section d-none">
             <div class="card">
-                <div class="card-body text-center p-4">
-                    <h5 class="card-title fw-bold mb-4">Distribusi Pengeluaran</h5>
-                    <div class="chart-container mx-auto" style="position: relative; height: 50vh; width: 100%; max-width: 500px;">
+                <div class="card-body text-center p-md-5">
+                    <h5 class="fw-bold mb-4 text-theme-primary">Distribusi Pengeluaran</h5>
+                    <div class="chart-container mx-auto" style="position: relative; height: 40vh; width: 100%; max-width: 450px;">
                         <canvas id="expenseChart"></canvas>
                     </div>
                     
-                    
-                    <div class="mt-4 pt-3 border-top">
-                        <p class="text-muted small fw-bold mb-1">TOTAL KESELURUHAN</p>
-                        <h3 class="text-danger fw-bold mb-0" id="grandTotalDisplay">Rp 0</h3>
+                    <div class="mt-5">
+                        <div class="grand-total-box">
+                            <p class="text-muted small fw-bold mb-2">TOTAL KESELURUHAN</p>
+                            <h3 class="fw-bold mb-0 text-theme-primary" id="grandTotalDisplay">Rp 0</h3>
+                        </div>
                     </div>
+                </div>
+            </div>
+        </div>
 
+        <!-- Category Management Page -->
+        <div id="categoryPage" class="page-section d-none">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0 text-theme-primary"><i class="bi bi-tags me-2"></i>Jenis Pengeluaran</h5>
+                <button class="btn btn-primary shadow-sm" onclick="openCatModal('add')">
+                    <i class="bi bi-plus-lg me-1"></i> Tambah
+                </button>
+            </div>
+            <div class="card">
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush rounded" id="categoryList">
+                        <!-- Rendered by JS -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Page -->
+        <div id="helpPage" class="page-section d-none">
+            <h5 class="fw-bold mb-4 text-theme-primary"><i class="bi bi-journal-bookmark-fill me-2"></i>Panduan Penggunaan</h5>
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6 class="fw-bold text-theme-primary"><i class="bi bi-calendar3 me-2"></i>1. Kalender (Beranda)</h6>
+                    <p class="text-muted mb-0">Halaman utama yang menampilkan kalender. Setiap tanggal yang memiliki pengeluaran akan ditandai dengan label total biaya. Klik pada kotak tanggal atau label tersebut untuk melihat rincian pengeluaran di hari itu dan menambah data baru.</p>
+                </div>
+            </div>
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6 class="fw-bold text-theme-primary"><i class="bi bi-tags-fill me-2"></i>2. Kategori (Jenis Pengeluaran)</h6>
+                    <p class="text-muted mb-0">Kelola daftar jenis pengeluaran Anda di sini. Anda bisa menambah, mengedit, atau menghapus kategori. Jika Anda mengubah nama sebuah kategori, semua catatan pengeluaran lama yang menggunakan kategori tersebut akan otomatis diperbarui.</p>
+                </div>
+            </div>
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6 class="fw-bold text-theme-primary"><i class="bi bi-pie-chart-fill me-2"></i>3. Ringkasan</h6>
+                    <p class="text-muted mb-0">Halaman ini menyajikan grafik donat interaktif yang menunjukkan ke mana saja uang Anda didistribusikan berdasarkan kategori. Anda juga bisa melihat total keseluruhan pengeluaran Anda selama ini.</p>
+                </div>
+            </div>
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6 class="fw-bold text-theme-primary"><i class="bi bi-gear-fill me-2"></i>4. Pengaturan</h6>
+                    <p class="text-muted mb-0">Ubah tampilan aplikasi (tema terang/gelap) agar lebih nyaman di mata. Di sini juga terdapat menu <b>Danger Zone</b> untuk menghapus seluruh data Anda dan menyimpannya ke Excel sebagai cadangan.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Page -->
+        <div id="settingsPage" class="page-section d-none">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-4 text-theme-primary"><i class="bi bi-gear me-2"></i>Pengaturan</h5>
+                    
+                    <div class="mb-4 max-w-sm">
+                        <label class="form-label fw-bold mb-3 d-block">Tema Aplikasi</label>
+                        <div class="form-check form-switch mb-3 d-flex align-items-center">
+                            <input class="form-check-input shadow-sm" type="checkbox" role="switch" id="themeSwitch" onchange="toggleTheme(this)">
+                            <label class="form-check-label" for="themeSwitch" id="themeSwitchLabel">Warm Mode</label>
+                        </div>
+                        <div class="form-text mt-2">Geser tombol untuk beralih antara Mode Terang (Warm) dan Mode Gelap (Dark). Tema akan tersimpan secara otomatis.</div>
+                    </div>
+                    
+                    <hr class="my-4 border-secondary opacity-25">
+                    <h6 class="fw-bold text-danger mb-3"><i class="bi bi-exclamation-triangle-fill me-2"></i>Danger Zone</h6>
+                    <div class="p-4 border border-danger rounded bg-danger bg-opacity-10">
+                        <p class="text-theme-main fw-bold mb-2">Hapus Semua Data Aplikasi</p>
+                        <p class="text-muted small mb-3">Tindakan ini akan menghapus semua catatan pengeluaran dan pengaturan jenis pengeluaran Anda dari browser. Data akan otomatis diekspor ke file Excel sebagai cadangan sebelum dihapus.</p>
+                        <button class="btn btn-danger fw-bold shadow-sm" onclick="openDangerModal()">Hapus Semua Data</button>
+                    </div>
+                    
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- Modal Form Expense -->
     <div class="modal fade" id="formModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow">
-                <div class="modal-header bg-primary text-white border-0">
-                    <h5 class="modal-title" id="formModalLabel"><i class="bi bi-journal-text me-2"></i>Form Pengeluaran</h5>
+            <div class="modal-content shadow-lg">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="formModalLabel"><i class="bi bi-journal-text me-2"></i>Form Pengeluaran</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="modal-body p-4">
+                <div class="modal-body">
                     <form id="expenseForm">
                         <input type="hidden" id="expId">
                         <div class="mb-3">
@@ -210,32 +574,18 @@
                             <label class="form-label text-muted small fw-bold">Nama Item</label>
                             <input type="text" class="form-control" id="expName" placeholder="Contoh: Makan Siang" required>
                         </div>
-                                                <div class="mb-3">
+                        <div class="mb-3">
                             <label class="form-label text-muted small fw-bold">Jenis Kategori</label>
                             <select class="form-select" id="expType" required>
-                                <option value="Makanan Pokok">Makanan Pokok</option>
-                                <option value="Minuman">Minuman</option>
-                                <option value="Snack dan Jajan">Snack dan Jajan</option>
-                                <option value="Makanan Online">Makanan Online</option>
-                                <option value="Bensin">Bensin</option>
-                                <option value="Service">Service</option>
-                                <option value="Jalan-jalan">Jalan-jalan</option>
-                                <option value="Pulsa dan Kuota">Pulsa dan Kuota</option>
-                                <option value="Listrik">Listrik</option>
-                                <option value="Pakaian">Pakaian</option>
-                                <option value="Kecantikan">Kecantikan</option>
-                                <option value="Keperluan Anak">Keperluan Anak</option>
-                                <option value="Bumbu">Bumbu</option>
-                                <option value="Alat Bersih-bersih">Alat Bersih-bersih</option>
-                                <option value="parkir">Parkir</option>
+                                <!-- Rendered dynamically by JS -->
                             </select>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label text-muted small fw-bold">Biaya (Rp)</label>
                             <div class="input-group">
-                                <span class="input-group-text">Rp</span>
-                                <input type="number" class="form-control" id="expCost" placeholder="0" required>
+                                <span class="input-group-text border-end-0">Rp</span>
+                                <input type="number" class="form-control border-start-0 ps-0" id="expCost" placeholder="0" required>
                             </div>
                         </div>
                         <div class="mb-3">
@@ -244,34 +594,60 @@
                         </div>
                     </form>
                 </div>
-                <div class="modal-footer border-0 bg-light">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
                     <button type="button" class="btn btn-primary px-4" onclick="saveExpense()">Simpan</button>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- Modal Category Management -->
+    <div class="modal fade" id="categoryModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-tag me-2"></i>Form Kategori</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="categoryForm">
+                        <input type="hidden" id="oldCatName">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small fw-bold">Nama Kategori</label>
+                            <input type="text" class="form-control" id="catName" placeholder="Contoh: Kebutuhan Hewan" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary px-4" onclick="saveCategory()">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal View -->
     <div class="modal fade" id="viewModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow">
-                <div class="modal-header bg-info text-white border-0">
-                    <h5 class="modal-title"><i class="bi bi-info-circle me-2"></i>Detail Pengeluaran</h5>
+            <div class="modal-content shadow-lg">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-info-circle me-2"></i>Detail Pengeluaran</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-0">
                     <ul class="list-group list-group-flush rounded-bottom">
                         <li class="list-group-item d-flex justify-content-between p-3">
                             <span class="text-muted">Tanggal</span>
-                            <strong id="viewDate" class="text-end"></strong>
+                            <strong id="viewDate" class="text-end text-theme-main"></strong>
                         </li>
                         <li class="list-group-item d-flex justify-content-between p-3">
                             <span class="text-muted">Nama Item</span>
-                            <strong id="viewName" class="text-end"></strong>
+                            <strong id="viewName" class="text-end text-theme-main"></strong>
                         </li>
                         <li class="list-group-item d-flex justify-content-between p-3">
                             <span class="text-muted">Kategori</span>
-                            <strong id="viewType" class="text-end"></strong>
+                            <strong id="viewType" class="text-end text-theme-main"></strong>
                         </li>
                         <li class="list-group-item d-flex justify-content-between p-3">
                             <span class="text-muted">Biaya</span>
@@ -279,9 +655,35 @@
                         </li>
                         <li class="list-group-item p-3">
                             <span class="text-muted d-block mb-1">Keterangan</span>
-                            <p id="viewDesc" class="mb-0 fw-medium"></p>
+                            <p id="viewDesc" class="mb-0 fw-medium text-theme-main"></p>
                         </li>
                     </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danger Modal -->
+    <div class="modal fade" id="dangerModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content shadow-lg border border-danger">
+                <div class="modal-header bg-danger text-white border-0" style="border-radius: 16px 16px 0 0;">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-exclamation-triangle me-2"></i>Peringatan Penghapusan</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-theme-main fw-bold text-center fs-5 mb-4">Apakah Anda yakin akan menghapus data aplikasi?</p>
+                    <p class="text-muted small text-center mb-4">Sebagai langkah keamanan ekstra, silakan selesaikan soal matematika berikut untuk melanjutkan:</p>
+                    
+                    <div class="d-flex align-items-center justify-content-center mb-3">
+                        <h4 class="fw-bold text-theme-primary mb-0 me-3" id="mathQuestion">5 + 7 =</h4>
+                        <input type="number" class="form-control text-center fw-bold" style="width: 80px;" id="mathAnswer" placeholder="?">
+                    </div>
+                    <div class="text-danger small text-center d-none" id="mathError">Jawaban Anda salah. Silakan coba lagi.</div>
+                </div>
+                <div class="modal-footer border-0" style="background-color: var(--thead-bg); border-radius: 0 0 16px 16px;">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-danger px-4 fw-bold" onclick="processWipeData()">Proses Hapus Data</button>
                 </div>
             </div>
         </div>
@@ -296,15 +698,14 @@
     <script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
     
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
     
     <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js"></script>
     
     <script>
         const DB_KEY = 'db_catatanPengeluaran';
+        const DB_CAT_KEY = 'db_jenis_pengeluaran';
         let currentDateView = dayjs().format('YYYY-MM-DD');
         let dataTable;
         let chartInstance;
@@ -312,6 +713,14 @@
 
         const formModal = new bootstrap.Modal(document.getElementById('formModal'));
         const viewModal = new bootstrap.Modal(document.getElementById('viewModal'));
+        const categoryModal = new bootstrap.Modal(document.getElementById('categoryModal'));
+        const dangerModal = new bootstrap.Modal(document.getElementById('dangerModal'));
+
+        const defaultCategories = [
+            "Makanan Pokok", "Minuman", "Snack dan Jajan", "Makanan Online", 
+            "Bensin", "Service", "Jalan-jalan", "Pulsa dan Kuota", "Listrik", 
+            "Pakaian", "Kecantikan", "Keperluan Anak", "Bumbu", "Alat Bersih-bersih", "Parkir"
+        ];
 
         function getDB() {
             return JSON.parse(localStorage.getItem(DB_KEY)) || [];
@@ -321,10 +730,149 @@
             localStorage.setItem(DB_KEY, JSON.stringify(data));
         }
 
+        // Category Management
+        function getCategories() {
+            return JSON.parse(localStorage.getItem(DB_CAT_KEY)) || defaultCategories;
+        }
+
+        function saveCategories(cats) {
+            localStorage.setItem(DB_CAT_KEY, JSON.stringify(cats));
+        }
+
+        function initCategories() {
+            populateCategoryDropdown();
+        }
+
+        function populateCategoryDropdown() {
+            const select = document.getElementById('expType');
+            if(!select) return;
+            select.innerHTML = '';
+            const cats = getCategories();
+            cats.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c;
+                opt.innerText = c;
+                select.appendChild(opt);
+            });
+        }
+
+        function renderCategoryList() {
+            const list = document.getElementById('categoryList');
+            list.innerHTML = '';
+            const cats = getCategories();
+            
+            if (cats.length === 0) {
+                list.innerHTML = '<li class="list-group-item text-center p-4 text-muted">Belum ada kategori</li>';
+                return;
+            }
+
+            cats.forEach(c => {
+                const li = document.createElement('li');
+                li.className = 'list-group-item d-flex justify-content-between align-items-center p-3';
+                
+                // Escape string for onclick handler
+                const safeName = c.replace(/'/g, "\\'");
+                
+                li.innerHTML = `
+                    <span class="fw-medium text-theme-main">${c}</span>
+                    <div>
+                        <button class="btn btn-sm btn-light me-1 border shadow-sm" onclick="openCatModal('edit', '${safeName}')" title="Edit"><i class="bi bi-pencil text-warning"></i></button>
+                        <button class="btn btn-sm btn-light border shadow-sm" onclick="deleteCategory('${safeName}')" title="Hapus"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function openCatModal(mode, oldName = '') {
+            document.getElementById('categoryForm').reset();
+            document.getElementById('oldCatName').value = oldName;
+            document.getElementById('catName').value = oldName;
+            categoryModal.show();
+        }
+
+        function saveCategory() {
+            const form = document.getElementById('categoryForm');
+            if(!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            const oldName = document.getElementById('oldCatName').value;
+            const newName = document.getElementById('catName').value.trim();
+            if(!newName) return;
+
+            let cats = getCategories();
+            
+            // Check for duplicates
+            if(cats.includes(newName) && oldName !== newName) {
+                alert("Kategori dengan nama ini sudah ada!");
+                return;
+            }
+
+            if (oldName) {
+                // Update
+                const idx = cats.indexOf(oldName);
+                if(idx > -1) cats[idx] = newName;
+                
+                // Update past expenses using this category to the new name
+                let db = getDB();
+                let isUpdated = false;
+                db.forEach(item => {
+                    if(item.jenis === oldName) {
+                        item.jenis = newName;
+                        isUpdated = true;
+                    }
+                });
+                if(isUpdated) {
+                    saveDB(db);
+                    if(!document.getElementById('dailyPage').classList.contains('d-none')) {
+                        renderTable();
+                    }
+                    if(!document.getElementById('summaryPage').classList.contains('d-none')) {
+                        renderChart();
+                    }
+                }
+            } else {
+                // Add
+                cats.push(newName);
+            }
+
+            saveCategories(cats);
+            populateCategoryDropdown();
+            renderCategoryList();
+            categoryModal.hide();
+        }
+
+        function deleteCategory(name) {
+            if(confirm(`Yakin ingin menghapus kategori "${name}"? \nCatatan: Pengeluaran sebelumnya yang menggunakan kategori ini akan tetap mempertahankan nama kategori ini.`)) {
+                let cats = getCategories();
+                cats = cats.filter(c => c !== name);
+                saveCategories(cats);
+                populateCategoryDropdown();
+                renderCategoryList();
+            }
+        }
+
+
+        function changeTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('appTheme', theme);
+            
+            if(!document.getElementById('summaryPage').classList.contains('d-none')) {
+                renderChart();
+            }
+        }
+
+        function toggleTheme(checkbox) {
+            const newTheme = checkbox.checked ? 'dark' : 'warm';
+            const label = document.getElementById('themeSwitchLabel');
+            if (label) label.innerText = checkbox.checked ? 'Dark Mode' : 'Warm Mode';
+            changeTheme(newTheme);
+        }
+
         function showPage(pageId) {
             document.querySelectorAll('.page-section').forEach(el => el.classList.add('d-none'));
             
-            // Auto close mobile navbar
             const navbarCollapse = document.getElementById('navbarNav');
             if (navbarCollapse.classList.contains('show')) {
                 bootstrap.Collapse.getInstance(navbarCollapse).hide();
@@ -335,18 +883,100 @@
                 if(calendar) setTimeout(() => calendar.render(), 100); 
             } else if (pageId === 'daily') {
                 document.getElementById('dailyPage').classList.remove('d-none');
-                document.getElementById('dailyTitle').innerText = dayjs(currentDateView).format('DD MMM YYYY');
+                document.getElementById('dailyTitle').innerText = 'Pengeluaran: ' + dayjs(currentDateView).format('DD MMM YYYY');
                 renderTable();
             } else if (pageId === 'summary') {
                 document.getElementById('summaryPage').classList.remove('d-none');
                 renderChart();
+            } else if (pageId === 'category') {
+                document.getElementById('categoryPage').classList.remove('d-none');
+                renderCategoryList();
+            } else if (pageId === 'help') {
+                document.getElementById('helpPage').classList.remove('d-none');
+            } else if (pageId === 'settings') {
+                document.getElementById('settingsPage').classList.remove('d-none');
             }
         }
 
+        let mathCorrectAnswer = 0;
+
+        function openDangerModal() {
+            const num1 = Math.floor(Math.random() * 10) + 1;
+            const num2 = Math.floor(Math.random() * 10) + 1;
+            mathCorrectAnswer = num1 + num2;
+            
+            document.getElementById('mathQuestion').innerText = `${num1} + ${num2} =`;
+            document.getElementById('mathAnswer').value = '';
+            document.getElementById('mathError').classList.add('d-none');
+            
+            dangerModal.show();
+        }
+
+        function processWipeData() {
+            const userAnswer = parseInt(document.getElementById('mathAnswer').value);
+            
+            if (isNaN(userAnswer) || userAnswer !== mathCorrectAnswer) {
+                document.getElementById('mathError').classList.remove('d-none');
+                return;
+            }
+
+            const db = getDB();
+            if (db.length > 0) {
+                exportExcel(); 
+            }
+
+            setTimeout(() => {
+                localStorage.removeItem(DB_KEY);
+                localStorage.removeItem(DB_CAT_KEY);
+                alert("Data berhasil dibackup ke Excel dan seluruh data telah dihapus dari aplikasi.");
+                location.reload();
+            }, 1000);
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
+            const currentTheme = localStorage.getItem('appTheme') || 'warm';
+            const themeSwitch = document.getElementById('themeSwitch');
+            const themeSwitchLabel = document.getElementById('themeSwitchLabel');
+            if (themeSwitch) {
+                themeSwitch.checked = (currentTheme === 'dark');
+                if (themeSwitchLabel) themeSwitchLabel.innerText = currentTheme === 'dark' ? 'Dark Mode' : 'Warm Mode';
+            }
+
+            initCategories();
             initCalendar();
             initDataTable();
         });
+
+        function getCalendarEvents() {
+            const db = getDB();
+            const grouped = {};
+            db.forEach(item => {
+                if (!grouped[item.tanggal]) grouped[item.tanggal] = 0;
+                grouped[item.tanggal] += item.biaya;
+            });
+            
+            return Object.keys(grouped).map(date => {
+                let total = grouped[date];
+                let displayTotal = total >= 1000 ? (total/1000) + 'k' : total;
+                return {
+                    start: date,
+                    title: displayTotal,
+                    color: 'var(--primary-color)',
+                    textColor: '#ffffff',
+                    allDay: true
+                };
+            });
+        }
+
+        function refreshCalendarEvents() {
+            if (calendar) {
+                const eventSources = calendar.getEventSources();
+                if (eventSources.length > 0) {
+                    eventSources[0].remove();
+                }
+                calendar.addEventSource(getCalendarEvents());
+            }
+        }
 
         function initCalendar() {
             const calendarEl = document.getElementById('calendar');
@@ -359,8 +989,13 @@
                 },
                 height: 'auto',
                 contentHeight: 'auto',
+                events: getCalendarEvents(),
                 dateClick: function(info) {
                     currentDateView = info.dateStr;
+                    showPage('daily');
+                },
+                eventClick: function(info) {
+                    currentDateView = info.event.startStr;
                     showPage('daily');
                 }
             });
@@ -368,7 +1003,6 @@
         }
 
         function initDataTable() {
-            // Mengaktifkan fitur responsive dari DataTables
             dataTable = $('#expenseTable').DataTable({
                 responsive: true,
                 language: { 
@@ -456,11 +1090,11 @@
             }
 
             saveDB(db);
+            refreshCalendarEvents();
             formModal.hide();
             
-            // Jika tanggal diubah saat edit, update view ke tanggal baru
             currentDateView = newData.tanggal; 
-            document.getElementById('dailyTitle').innerText = dayjs(currentDateView).format('DD MMM YYYY');
+            document.getElementById('dailyTitle').innerText = 'Pengeluaran: ' + dayjs(currentDateView).format('DD MMM YYYY');
             renderTable();
         }
 
@@ -469,6 +1103,7 @@
                 let db = getDB();
                 db = db.filter(x => x.id != id);
                 saveDB(db);
+                refreshCalendarEvents();
                 renderTable();
             }
         }
@@ -506,16 +1141,27 @@
             
             if (chartInstance) chartInstance.destroy();
             
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const textColor = isDark ? '#e0e0e0' : '#4a3f35';
+            
             if (labels.length === 0) {
-                ctx.font = "14px Inter, sans-serif";
+                ctx.font = "15px Quicksand, sans-serif";
                 ctx.textAlign = "center";
-                ctx.fillStyle = "#64748b";
+                ctx.fillStyle = textColor;
                 ctx.fillText("Belum ada data pengeluaran.", ctx.canvas.width/2, ctx.canvas.height/2);
                 return;
             }
 
-            // Registrasi plugin DataLabels agar aktif di chart ini
             Chart.register(ChartDataLabels);
+
+            const chartColors = [
+                '#E29578', '#FFDDD2', '#83C5BE', '#006D77', '#EDF6F9',
+                '#D4A373', '#FAEDCD', '#CCD5AE', '#E9EDC9', '#FEFAE0',
+                '#CB997E', '#DDBEA9', '#FFE8D6', '#B7B7A4', '#A5A58D'
+            ];
+            
+            // Loop array warna berulang kali (siklus) jika kategori lebih dari 15
+            const dynamicBackgroundColors = labels.map((_, index) => chartColors[index % chartColors.length]);
 
             chartInstance = new Chart(ctx, {
                 type: 'doughnut',
@@ -523,13 +1169,10 @@
                     labels: labels,
                     datasets: [{
                         data: data,
-                        backgroundColor: [
-                            '#0d6efd', '#198754', '#dc3545', '#ffc107', '#0dcaf0', 
-                            '#6c757d', '#6610f2', '#d63384', '#fd7e14', '#20c997', 
-                            '#8338ec', '#ff006e', '#8ac926', '#1982c4', '#ff9f1c'
-                        ],
-                        borderWidth: 0,
-                        hoverOffset: 10
+                        backgroundColor: dynamicBackgroundColors,
+                        borderWidth: 2,
+                        borderColor: isDark ? '#1e1e1e' : '#ffffff',
+                        hoverOffset: 8
                     }]
                 },
                 options: {
@@ -539,30 +1182,35 @@
                         legend: { 
                             position: 'bottom',
                             labels: {
-                                font: { family: "'Inter', sans-serif" }
+                                color: textColor,
+                                font: { family: "'Quicksand', sans-serif", size: 13 },
+                                padding: 20
                             }
                         },
-                        // Konfigurasi label persentase statis
                         datalabels: {
-                            color: '#ffffff',
+                            color: '#121212',
                             font: {
                                 weight: 'bold',
-                                size: 11,
-                                family: "'Inter', sans-serif"
+                                size: 12,
+                                family: "'Quicksand', sans-serif"
                             },
                             formatter: (value, context) => {
                                 const dataset = context.chart.data.datasets[0];
                                 const total = dataset.data.reduce((acc, curr) => acc + curr, 0);
                                 const percentage = ((value / total) * 100).toFixed(1);
-                                
-                                // Trik UI: Sembunyikan teks persentase jika di bawah 4% 
-                                // agar teks tidak saling bertumpuk di potongan grafik yang sangat kecil
                                 if (percentage < 4) return null;
                                 return percentage + '%';
                             }
                         },
-                        // Tooltip bawaan saat di-klik/hover (tetap memuat rupiah + persentase)
                         tooltip: {
+                            backgroundColor: isDark ? 'rgba(40,40,40,0.95)' : 'rgba(255,255,255,0.95)',
+                            titleColor: textColor,
+                            bodyColor: textColor,
+                            borderColor: isDark ? '#404040' : '#e2e8f0',
+                            borderWidth: 1,
+                            padding: 12,
+                            bodyFont: { family: "'Quicksand', sans-serif", size: 13 },
+                            titleFont: { family: "'Quicksand', sans-serif", size: 14, weight: 'bold' },
                             callbacks: {
                                 label: function(context) {
                                     let label = context.label || '';
@@ -581,13 +1229,10 @@
                             }
                         }
                     },
-                    cutout: '55%' // Sedikit diperkecil lubang tengahnya agar ada ruang untuk teks persentase
+                    cutout: '60%'
                 }
             });
         }
-
-
-
 
         function exportExcel() {
             const db = getDB();
@@ -616,12 +1261,28 @@
                 const jsonData = XLSX.utils.sheet_to_json(worksheet);
                 
                 if (jsonData.length > 0) {
+                    const importedCategories = new Set();
+                    
                     jsonData.forEach(item => {
                         if(!item.id) item.id = Date.now().toString() + Math.random().toString(36).substr(2, 5);
+                        if(item.jenis) {
+                            importedCategories.add(item.jenis.trim());
+                        }
                     });
+                    
                     saveDB(jsonData);
+                    
+                    // Mengekstrak dan menggabungkan Jenis Pengeluaran (Full Outer Join style dengan Set)
+                    let currentCategories = getCategories();
+                    let mergedCategories = [...new Set([...currentCategories, ...importedCategories])];
+                    
+                    saveCategories(mergedCategories);
+                    populateCategoryDropdown();
+                    renderCategoryList();
+                    
+                    refreshCalendarEvents();
                     renderTable();
-                    alert('Data berhasil diimport!');
+                    alert('Data beserta jenis pengeluaran berhasil diimport!');
                 } else {
                     alert('File Excel kosong atau format tidak sesuai.');
                 }
@@ -629,8 +1290,6 @@
             };
             reader.readAsArrayBuffer(file);
         }
-        
-
     </script>
 </body>
 </html>
