@@ -396,6 +396,9 @@
                         <a class="nav-link px-3" href="#" onclick="showPage('category')"><i class="bi bi-tags-fill me-1"></i> Kategori</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link px-3" href="#" onclick="showPage('sync')"><i class="bi bi-cloud-arrow-up-fill me-1"></i> Sinkronisasi (Beta)</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link px-3" href="#" onclick="showPage('settings')"><i class="bi bi-gear-fill me-1"></i> Pengaturan</a>
                     </li>
                     <li class="nav-item">
@@ -508,6 +511,57 @@
             </div>
         </div>
 
+        <!-- Sync Page -->
+        <div id="syncPage" class="page-section d-none">
+            <h5 class="fw-bold mb-4 text-theme-primary"><i class="bi bi-cloud-sync-fill me-2"></i>Sinkronisasi Data (P2P)</h5>
+            
+            <div id="syncAlert" class="alert d-none shadow-sm mb-4" role="alert"></div>
+
+            <div class="row">
+                <!-- Kirim Data -->
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h6 class="fw-bold text-theme-primary mb-3"><i class="bi bi-cloud-upload me-2"></i>Kirim Data (Push)</h6>
+                            <p class="text-muted small mb-3">Enkripsi dan simpan data Anda saat ini ke server publik sementara agar bisa ditarik oleh perangkat lain.</p>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Topik (ID Unik)</label>
+                                <input type="text" class="form-control" id="pushTopic" placeholder="Contoh: jeNota-Jeno123">
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label small fw-bold">Password Enkripsi</label>
+                                <input type="password" class="form-control" id="pushPassword" placeholder="Buat password">
+                            </div>
+                            <button class="btn btn-primary w-100 fw-bold shadow-sm py-2" id="btnPush" onclick="pushData()">
+                                <i class="bi bi-send me-1"></i> Mulai Kirim
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Terima Data -->
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h6 class="fw-bold text-theme-primary mb-3"><i class="bi bi-cloud-download me-2"></i>Terima Data (Pull)</h6>
+                            <p class="text-muted small mb-3">Ambil dan timpa data lokal Anda dengan data dari server menggunakan topik dan password yang sesuai.</p>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Topik (ID Unik)</label>
+                                <input type="text" class="form-control" id="pullTopic" placeholder="Contoh: jeNota-Jeno123">
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label small fw-bold">Password Enkripsi</label>
+                                <input type="password" class="form-control" id="pullPassword" placeholder="Masukkan password">
+                            </div>
+                            <button class="btn btn-success w-100 fw-bold shadow-sm py-2" id="btnPull" onclick="pullData()" style="border-radius: 10px;">
+                                <i class="bi bi-download me-1"></i> Ambil & Timpa Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Help Page -->
         <div id="helpPage" class="page-section d-none">
             <h5 class="fw-bold mb-4 text-theme-primary"><i class="bi bi-journal-bookmark-fill me-2"></i>Panduan Penggunaan</h5>
@@ -531,7 +585,13 @@
             </div>
             <div class="card mb-3">
                 <div class="card-body">
-                    <h6 class="fw-bold text-theme-primary"><i class="bi bi-gear-fill me-2"></i>4. Pengaturan</h6>
+                    <h6 class="fw-bold text-theme-primary"><i class="bi bi-cloud-sync-fill me-2"></i>4. Sinkronisasi (P2P)</h6>
+                    <p class="text-muted mb-0">Fitur untuk memindahkan atau menyalin data pengeluaran Anda antar perangkat secara nirkabel (misal dari HP ke Laptop). Masukkan Topik (ID unik buatan Anda sendiri) dan Password. Tekan <b>Kirim Data</b> pada perangkat pertama, lalu buka menu ini di perangkat kedua dan tekan <b>Terima Data</b> menggunakan Topik dan Password yang sama. Data dijamin aman karena terenkripsi secara otomatis.</p>
+                </div>
+            </div>
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6 class="fw-bold text-theme-primary"><i class="bi bi-gear-fill me-2"></i>5. Pengaturan</h6>
                     <p class="text-muted mb-0">Ubah tampilan aplikasi (tema terang/gelap) agar lebih nyaman di mata. Di sini juga terdapat menu <b>Danger Zone</b> untuk menghapus seluruh data Anda dan menyimpannya ke Excel sebagai cadangan.</p>
                 </div>
             </div>
@@ -712,6 +772,9 @@
     
     <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
     
     <script>
         const DB_KEY = 'db_catatanPengeluaran';
@@ -901,11 +964,177 @@
             } else if (pageId === 'category') {
                 document.getElementById('categoryPage').classList.remove('d-none');
                 renderCategoryList();
+            } else if (pageId === 'sync') {
+                document.getElementById('syncPage').classList.remove('d-none');
             } else if (pageId === 'help') {
                 document.getElementById('helpPage').classList.remove('d-none');
             } else if (pageId === 'settings') {
                 document.getElementById('settingsPage').classList.remove('d-none');
             }
+        }
+
+        function showSyncAlert(message, type = 'info') {
+            const alertBox = document.getElementById('syncAlert');
+            alertBox.className = `alert alert-${type} shadow-sm mb-4`;
+            alertBox.innerHTML = message;
+            alertBox.classList.remove('d-none');
+            if(type !== 'info' && type !== 'warning') {
+                setTimeout(() => alertBox.classList.add('d-none'), 8000);
+            }
+        }
+
+        function pushData() {
+            const topic = document.getElementById('pushTopic').value.trim();
+            const password = document.getElementById('pushPassword').value.trim();
+            const btn = document.getElementById('btnPush');
+
+            if(!topic || !password) {
+                showSyncAlert('Topik dan Password tidak boleh kosong!', 'danger');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Mengirim...';
+            showSyncAlert('<span class="spinner-border spinner-border-sm me-2"></span>Menghubungkan ke server MQTT...', 'info');
+
+            const payloadData = { expenses: getDB(), categories: getCategories() };
+            const dataString = JSON.stringify(payloadData);
+            
+            const passwordHash = CryptoJS.SHA256(password).toString();
+            const encryptedData = CryptoJS.AES.encrypt(dataString, password).toString();
+
+            const finalPayload = JSON.stringify({
+                password_hash: passwordHash,
+                data_asli: encryptedData
+            });
+
+            const client = mqtt.connect('wss://broker.hivemq.com:8884/mqtt');
+            
+            client.on('connect', function () {
+                client.publish(topic, finalPayload, { qos: 1, retain: true }, function (err) {
+                    if (err) {
+                        showSyncAlert('Gagal mengirim data: ' + err, 'danger');
+                    } else {
+                        showSyncAlert('Data berhasil dienkripsi dan disinkronkan ke server publik dengan topik <b>' + topic + '</b>. Silakan tarik data dari perangkat lain.', 'success');
+                        document.getElementById('pushPassword').value = '';
+                    }
+                    client.end();
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="bi bi-send me-1"></i> Mulai Kirim';
+                });
+            });
+
+            client.on('error', function(err) {
+                showSyncAlert('Gagal terhubung ke broker MQTT: ' + err, 'danger');
+                client.end();
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-send me-1"></i> Mulai Kirim';
+            });
+        }
+
+        function pullData() {
+            const topic = document.getElementById('pullTopic').value.trim();
+            const password = document.getElementById('pullPassword').value.trim();
+            const btn = document.getElementById('btnPull');
+
+            if(!topic || !password) {
+                showSyncAlert('Topik dan Password tidak boleh kosong!', 'danger');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Mengambil...';
+            showSyncAlert('<span class="spinner-border spinner-border-sm me-2"></span>Menghubungkan ke server MQTT...', 'info');
+
+            const client = mqtt.connect('wss://broker.hivemq.com:8884/mqtt');
+            let messageReceived = false;
+
+            let timeoutId = setTimeout(() => {
+                if(!messageReceived) {
+                    showSyncAlert('Waktu tunggu habis. Tidak ada data di topik <b>' + topic + '</b>.', 'warning');
+                    client.end();
+                    resetPullBtn(btn);
+                }
+            }, 8000);
+
+            client.on('connect', function () {
+                client.subscribe(topic, { qos: 1 }, function (err) {
+                    if (err) {
+                        clearTimeout(timeoutId);
+                        showSyncAlert('Gagal subscribe ke topik: ' + err, 'danger');
+                        client.end();
+                        resetPullBtn(btn);
+                    }
+                });
+            });
+
+            client.on('message', function (recvTopic, message) {
+                if (recvTopic === topic) {
+                    messageReceived = true;
+                    clearTimeout(timeoutId);
+                    
+                    try {
+                        const payload = JSON.parse(message.toString());
+                        if(!payload.password_hash || !payload.data_asli) {
+                            showSyncAlert('Data ditemukan, tetapi formatnya rusak.', 'danger');
+                            client.end();
+                            resetPullBtn(btn);
+                            return;
+                        }
+
+                        const inputHash = CryptoJS.SHA256(password).toString();
+                        if (inputHash !== payload.password_hash) {
+                            showSyncAlert('Data didapat, tapi <b>Password Salah!</b> Sinkronisasi dibatalkan.', 'danger');
+                            client.end();
+                            resetPullBtn(btn);
+                            return;
+                        }
+
+                        const bytes = CryptoJS.AES.decrypt(payload.data_asli, password);
+                        const decryptedString = bytes.toString(CryptoJS.enc.Utf8);
+                        
+                        if(!decryptedString) {
+                            showSyncAlert('Gagal mendekripsi data (data corrupt).', 'danger');
+                            client.end();
+                            resetPullBtn(btn);
+                            return;
+                        }
+
+                        const finalData = JSON.parse(decryptedString);
+
+                        if(finalData.expenses) saveDB(finalData.expenses);
+                        if(finalData.categories) saveCategories(finalData.categories);
+
+                        showSyncAlert('Data berhasil didapat dan password benar! Data sudah ditimpa ke perangkat ini.', 'success');
+                        
+                        populateCategoryDropdown();
+                        renderCategoryList();
+                        refreshCalendarEvents();
+                        renderTable();
+                        if(!document.getElementById('summaryPage').classList.contains('d-none')) renderChart();
+                        
+                        document.getElementById('pullPassword').value = '';
+
+                    } catch (e) {
+                        showSyncAlert('Gagal memproses data dari server. Error: ' + e.message, 'danger');
+                    }
+
+                    client.end();
+                    resetPullBtn(btn);
+                }
+            });
+
+            client.on('error', function(err) {
+                clearTimeout(timeoutId);
+                showSyncAlert('Koneksi terputus: ' + err, 'danger');
+                client.end();
+                resetPullBtn(btn);
+            });
+        }
+        
+        function resetPullBtn(btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-download me-1"></i> Ambil & Timpa Data';
         }
 
         let mathCorrectAnswer = 0;
